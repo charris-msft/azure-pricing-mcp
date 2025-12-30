@@ -895,7 +895,7 @@ async def handle_list_tools() -> List[Tool]:
                     "validate_sku": {
                         "type": "boolean",
                         "description": "Whether to validate SKU names and provide suggestions (default: true)",
-                        "default": true
+                        "default": True
                     }
                 }
             }
@@ -1193,66 +1193,15 @@ async def handle_call_tool(name: str, arguments: dict) -> list:
                     return [
                         TextContent(
                             type="text",
-                            text=f"Error: {result['error']}"
+                            text=json.dumps(result, indent=2)
                         )
                     ]
                 
-                # Format cost estimate
-                estimate_text = f"""
-Cost Estimate for {result['service_name']} - {result['sku_name']}
-Region: {result['region']}
-Product: {result['product_name']}
-Unit: {result['unit_of_measure']}
-Currency: {result['currency']}
-"""
-
-                # Add discount information if applied
-                if "discount_applied" in result:
-                    estimate_text += f"\n💰 {result['discount_applied']['percentage']}% discount applied - {result['discount_applied']['note']}\n"
-
-                estimate_text += f"""
-Usage Assumptions:
-- Hours per month: {result['usage_assumptions']['hours_per_month']}
-- Hours per day: {result['usage_assumptions']['hours_per_day']}
-
-On-Demand Pricing:
-- Hourly Rate: ${result['on_demand_pricing']['hourly_rate']}
-- Daily Cost: ${result['on_demand_pricing']['daily_cost']}
-- Monthly Cost: ${result['on_demand_pricing']['monthly_cost']}
-- Yearly Cost: ${result['on_demand_pricing']['yearly_cost']}
-"""
-
-                # Add original pricing if discount was applied
-                if "discount_applied" in result and "original_hourly_rate" in result['on_demand_pricing']:
-                    estimate_text += f"""
-Original Pricing (before discount):
-- Hourly Rate: ${result['on_demand_pricing']['original_hourly_rate']}
-- Daily Cost: ${result['on_demand_pricing']['original_daily_cost']}
-- Monthly Cost: ${result['on_demand_pricing']['original_monthly_cost']}
-- Yearly Cost: ${result['on_demand_pricing']['original_yearly_cost']}
-"""
-                
-                if result['savings_plans']:
-                    estimate_text += "\nSavings Plans Available:\n"
-                    for plan in result['savings_plans']:
-                        estimate_text += f"""
-{plan['term']} Term:
-- Hourly Rate: ${plan['hourly_rate']}
-- Monthly Cost: ${plan['monthly_cost']}
-- Yearly Cost: ${plan['yearly_cost']}
-- Savings: {plan['savings_percent']}% (${plan['annual_savings']} annually)
-"""
-                        # Add original pricing for savings plans if discount was applied
-                        if "original_hourly_rate" in plan:
-                            estimate_text += f"""- Original Hourly Rate: ${plan['original_hourly_rate']}
-- Original Monthly Cost: ${plan['original_monthly_cost']}
-- Original Yearly Cost: ${plan['original_yearly_cost']}
-"""
-                
+                # Return JSON for programmatic consumption
                 return [
                     TextContent(
                         type="text",
-                        text=estimate_text
+                        text=json.dumps(result, indent=2)
                     )
                 ]
             
